@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindR - Lost and Found Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar__header">
+            <h2>FindR</h2>
+            <button class="sidebar__close" id="sidebarClose">&times;</button>
+        </div>
+        <ul class="sidebar__menu">
+            <li><a href="#" data-page="home">Home</a></li>
+            <li><a href="#" data-page="browse">Browse Items</a></li>
+            <li><a href="#" data-page="report-lost">Report Lost</a></li>
+            <li><a href="#" data-page="report-found">Report Found</a></li>
+            <li><a href="#" data-page="my-reports">My Reports</a></li>
+            <li><a href="#" data-page="about">About</a></li>
+            <li><a href="#" data-page="help">Help</a></li>
+            <li><a href="#" data-page="contact">Contact Us</a></li>
+            <li class="admin-only hidden"><a href="#" data-page="admin">Admin Panel</a></li>
+            <li class="super-admin-only hidden"><a href="#" data-page="tenant-management">Tenant Management</a></li>
+            <li class="super-admin-only hidden"><a href="#" data-page="feedback">Feedback</a></li>
+        </ul>
+        <div class="sidebar__footer">
+            <div class="user-info" id="userInfo"></div>
+            <button class="btn btn--outline btn--sm" id="logoutBtn">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <button class="sidebar__toggle" id="sidebarToggle">☰</button>
+            <h1>FindR</h1>
+            <div class="header__actions">
+                <div class="notification-bell" id="notificationBell">
+                    <span class="notification-count hidden" id="notificationCount">0</span>
+                    🔔
+                </div>
+            </div>
+        </header>
+
+        <!-- Login Page -->
+        <div class="page active" id="loginPage">
+            <div class="auth-container">
+                <div class="card">
+                    <div class="card__body">
+                        <h2>Welcome to FindR</h2>
+                        <p>Lost and Found Management System</p>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label class="form-label" for="loginId">User ID</label>
+                                <input type="text" class="form-control" id="loginId" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="loginPassword">Password</label>
+                                <input type="password" class="form-control" id="loginPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div class="page" id="homePage">
+            <div class="container">
+                <div class="home-header">
+                    <h1>Welcome to FindR</h1>
+                    <p class="home-subtitle">Your lost and found management system</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Reports</h3>
+                        <div class="stat-number" id="totalReports">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Items Found</h3>
+                        <div class="stat-number" id="itemsFound">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Your Points</h3>
+                        <div class="stat-number" id="userPoints">0</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn--primary" data-page="report-lost">Report Lost Item</button>
+                        <button class="btn btn--primary" data-page="report-found">Report Found Item</button>
+                        <button class="btn btn--outline" data-page="browse">Browse Items</button>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h2>Recent Activity</h2>
+                    <div id="recentActivity" class="activity-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Browse Items Page -->
+        <div class="page" id="browsePage">
+            <div class="container">
+                <h1>Browse Items</h1>
+                
+                <div class="browse-filters">
+                    <div class="filter-row">
+                        <select class="form-control" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="lost">Lost</option>
+                            <option value="found">Found</option>
+                        </select>
+                        <select class="form-control" id="categoryFilter">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select class="form-control" id="locationFilter">
+                            <option value="">All Locations</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="items-grid" id="itemsGrid"></div>
+            </div>
+        </div>
+
+        <!-- Report Lost Page -->
+        <div class="page" id="reportLostPage">
+            <div class="container">
+                <h1>Report Lost Item</h1>
+                <div class="form-container">
+                    <form id="lostItemForm">
+                        <div class="form-group">
+                            <label class="form-label" for="lostItemName">Item Name</label>
+                            <input type="text" class="form-control" id="lostItemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lostItemCategory">Category</label>
+                            <select class="form-control" id="lostItemCategory" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lostItemLocation">Last Seen Location</label>
+                            <select class="form-control" id="lostItemLocation" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lostItemDescription">Description</label>
+                            <textarea class="form-control" id="lostItemDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lostItemDate">Date Lost</label>
+                            <input type="date" class="form-control" id="lostItemDate" required>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Submit Report</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Found Page -->
+        <div class="page" id="reportFoundPage">
+            <div class="container">
+                <h1>Report Found Item</h1>
+                <div class="form-container">
+                    <form id="foundItemForm">
+                        <div class="form-group">
+                            <label class="form-label" for="foundItemName">Item Name</label>
+                            <input type="text" class="form-control" id="foundItemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="foundItemCategory">Category</label>
+                            <select class="form-control" id="foundItemCategory" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="foundItemLocation">Found Location</label>
+                            <select class="form-control" id="foundItemLocation" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="foundItemDescription">Description</label>
+                            <textarea class="form-control" id="foundItemDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="foundItemDate">Date Found</label>
+                            <input type="date" class="form-control" id="foundItemDate" required>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Submit Report</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Reports Page -->
+        <div class="page" id="myReportsPage">
+            <div class="container">
+                <h1>My Reports</h1>
+                
+                <div class="reports-tabs">
+                    <button class="tab-button active" data-tab="my-lost">Lost Items</button>
+                    <button class="tab-button" data-tab="my-found">Found Items</button>
+                    <button class="tab-button" data-tab="my-claims">My Claims</button>
+                </div>
+
+                <div class="tab-content active" id="my-lost">
+                    <div id="myLostItems" class="reports-list"></div>
+                </div>
+                <div class="tab-content" id="my-found">
+                    <div id="myFoundItems" class="reports-list"></div>
+                </div>
+                <div class="tab-content" id="my-claims">
+                    <div id="myClaims" class="reports-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div class="page" id="aboutPage">
+            <div class="container">
+                <h1>About FindR</h1>
+                <div class="content-section">
+                    <p>FindR is a lost and found management application developed in the year 2025. This app was created to solve the everyday problem of losing and finding items within schools, offices, and communities in a fast, organized, and secure way.</p>
+                    
+                    <p>Imagine you lost something valuable in your school or workplace—FindR helps you report the lost item easily, and if someone finds it and reports it on the app, you get notified immediately with details to claim your item. It streamlines the communication between the owner and the finder, making the process efficient and reducing the chances of belongings being permanently lost.</p>
+                    
+                    <h2>Benefits of FindR:</h2>
+                    <ul>
+                        <li><strong>Quick Reporting:</strong> Users can report lost or found items with detailed descriptions and photos.</li>
+                        <li><strong>Secure Claims:</strong> Verified claim process helps ensure rightful owners get their items back.</li>
+                        <li><strong>Gamification:</strong> Earn points for honestly reporting found items, encouraging community engagement.</li>
+                        <li><strong>Admin Oversight:</strong> Designated admins can manage users, reports, and claims securely.</li>
+                        <li><strong>Multi-User Support:</strong> Designed to work for multiple independent organizations with separate data.</li>
+                        <li><strong>Mobile-Friendly:</strong> Accessible on any device with a simple, intuitive interface.</li>
+                        <li><strong>Data Persistence:</strong> All reports and user data are securely saved and accessible anytime.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Page -->
+        <div class="page" id="helpPage">
+            <div class="container">
+                <h1>Help & Support</h1>
+                
+                <div class="help-sections">
+                    <div class="help-section">
+                        <h2>How to Report a Lost Item</h2>
+                        <ol>
+                            <li>Click on "Report Lost" in the navigation menu</li>
+                            <li>Fill out the form with item details</li>
+                            <li>Provide accurate description and location</li>
+                            <li>Submit the report</li>
+                            <li>You'll be notified when someone finds a matching item</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h2>How to Report a Found Item</h2>
+                        <ol>
+                            <li>Click on "Report Found" in the navigation menu</li>
+                            <li>Enter details about the item you found</li>
+                            <li>Specify where you found it</li>
+                            <li>Submit the report</li>
+                            <li>Earn points for helping others find their items</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h2>How to Claim an Item</h2>
+                        <ol>
+                            <li>Browse found items or check notifications</li>
+                            <li>Click "Claim" on an item that might be yours</li>
+                            <li>Provide additional verification details</li>
+                            <li>Wait for admin approval</li>
+                            <li>Coordinate with the finder to collect your item</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h2>Frequently Asked Questions</h2>
+                        <div class="faq-item">
+                            <h4>How do I earn points?</h4>
+                            <p>You earn points by reporting found items and helping others recover their belongings.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>What if someone claims my found item?</h4>
+                            <p>You'll receive a notification and can coordinate with the claimer through the admin.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Can I edit my reports?</h4>
+                            <p>You can view your reports in "My Reports" but contact an admin for changes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Us Page -->
+        <div class="page" id="contactPage">
+            <div class="container">
+                <h1>Contact Us</h1>
+                
+                <div class="contact-info">
+                    <h2>Customer Support</h2>
+                    <div class="contact-item">
+                        <strong>WhatsApp:</strong> 
+                        <a href="https://wa.me/6289195306" target="_blank">6289195306</a>
+                    </div>
+                    <p>Our customer support team is available via WhatsApp for assistance with your FindR experience.</p>
+                </div>
+
+                <div class="feedback-section super-admin-only">
+                    <h2>Suggestions and Feedback</h2>
+                    <form id="feedbackForm">
+                        <div class="form-group">
+                            <label class="form-label" for="feedbackSubject">Subject</label>
+                            <input type="text" class="form-control" id="feedbackSubject" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="feedbackMessage">Message</label>
+                            <textarea class="form-control" id="feedbackMessage" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Submit Feedback</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Page -->
+        <div class="page" id="adminPage">
+            <div class="container">
+                <h1>Admin Panel</h1>
+                
+                <div class="admin-tabs">
+                    <button class="tab-button active" data-tab="manage-users">Manage Users</button>
+                    <button class="tab-button" data-tab="manage-reports">Manage Reports</button>
+                    <button class="tab-button" data-tab="manage-claims">Manage Claims</button>
+                </div>
+
+                <div class="tab-content active" id="manage-users">
+                    <h2>Users in Your Organization</h2>
+                    <button class="btn btn--primary" id="addUserBtn">Add New User</button>
+                    <div id="usersList" class="admin-list"></div>
+                </div>
+
+                <div class="tab-content" id="manage-reports">
+                    <h2>All Reports</h2>
+                    <div id="adminReportsList" class="admin-list"></div>
+                </div>
+
+                <div class="tab-content" id="manage-claims">
+                    <h2>Pending Claims</h2>
+                    <div id="adminClaimsList" class="admin-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tenant Management Page (Super Admin Only) -->
+        <div class="page" id="tenantManagementPage">
+            <div class="container">
+                <h1>Tenant Management</h1>
+                
+                <div class="tenant-actions">
+                    <button class="btn btn--primary" id="addTenantBtn">Add New Organization</button>
+                </div>
+
+                <div class="tenants-list" id="tenantsList"></div>
+            </div>
+        </div>
+
+        <!-- Feedback Page (Super Admin Only) -->
+        <div class="page" id="feedbackPage">
+            <div class="container">
+                <h1>User Feedback</h1>
+                <div id="feedbackList" class="feedback-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Item Details -->
+    <div class="modal hidden" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Item Details</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
